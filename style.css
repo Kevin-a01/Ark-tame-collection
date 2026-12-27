@@ -90,25 +90,63 @@
 .dialog-inner .picture-source{font-size:11px;color:var(--muted);margin-top:8px}
 .cards.list-view .creature-body{flex-direction:row;align-items:center}
 .cards.list-view .tame-controls{width:210px}
+/* Mobile: a compact creature header, then two equal-width touch targets.
+   Keep the desktop grid/list layouts unchanged. */
 @media(max-width:900px){
-  .creature-body,.cards.list-view .creature-body{flex-direction:row;align-items:center;gap:6px;padding:7px}
-  .creature-details{gap:7px;padding:3px;min-height:68px}
-  .creature-picture{flex-basis:62px;width:62px;height:62px}
-  .creature-name{font-size:15px;line-height:1.25}
-  .tame-controls,.cards.list-view .tame-controls{width:91px}
-  .tame-controls .sex-buttons{flex-direction:column;gap:4px}
-  .tame-controls .sex-check{justify-content:flex-start;min-height:44px;padding:6px 7px;font-size:13px;gap:4px}
+  .creature-body,.cards.list-view .creature-body{
+    flex-direction:column;
+    align-items:stretch;
+    gap:8px;
+    padding:9px 10px 10px;
+  }
+  .creature-details{gap:10px;padding:0;min-height:56px}
+  .creature-picture{flex-basis:56px;width:56px;height:56px}
+  .creature-name{font-size:16px;line-height:1.25}
+  .creature-text{gap:4px}
+  .tame-controls,.cards.list-view .tame-controls{width:100%;gap:6px}
+  .creature-body .tame-controls{padding-top:8px;border-top:1px solid #ffffff0d}
+  .tame-controls .sex-buttons{
+    display:grid;
+    grid-auto-flow:column;
+    grid-auto-columns:minmax(0,1fr);
+    gap:8px;
+  }
+  .tame-controls .sex-check{
+    display:flex;
+    align-items:center;
+    justify-content:flex-start;
+    width:100%;
+    min-width:0;
+    min-height:44px;
+    padding:7px 10px;
+    gap:7px;
+    border-radius:8px;
+    border:1px solid #41434e;
+    background:#25272d;
+    color:#e4e6ed;
+    font-size:14px;
+    font-weight:650;
+  }
+  .tame-controls .sex-check .sex-symbol{order:-1;font-size:20px;flex-shrink:0}
+  .tame-controls .sex-check .ico{order:2;margin-left:auto;width:19px;height:19px;color:#8f93a0}
+  .tame-controls .sex-check[aria-pressed="true"]{background:#332843;border-color:#9474bc;color:#eadfff}
+  .tame-controls .sex-check[aria-pressed="true"] .ico{color:#d7baff}
+  .tame-controls .sex-check[data-slot="male"][aria-pressed="true"]{background:#243344;border-color:#6498c5;color:#dceeff}
+  .tame-controls .sex-check[data-slot="male"][aria-pressed="true"] .ico{color:#86c5ff}
+  .tame-controls .sex-check[data-slot="female"][aria-pressed="true"]{background:#3a293b;border-color:#bd78a7;color:#ffe0f4}
+  .tame-controls .sex-check[data-slot="female"][aria-pressed="true"] .ico{color:#f6a8d7}
+  .tame-controls .sex-check:focus-visible{outline:2px solid #c2a0ff;outline-offset:2px}
   .detail-controls,.cards.list-view .detail-controls{width:100%}
-  .detail-controls .sex-buttons{flex-direction:row}
-  .detail-controls .sex-check{justify-content:center}
   .detail-picture{flex-basis:88px;width:88px;height:88px}
-  .legacy-progress{font-size:10px}
+  .legacy-progress{font-size:11px;justify-content:space-between}
+  .legacy-clear{min-width:32px;min-height:32px}
 }
 @media(max-width:350px){
+  .creature-body,.cards.list-view .creature-body{padding:8px}
   .creature-picture{flex-basis:48px;width:48px;height:48px}
   .detail-picture{flex-basis:76px;width:76px;height:76px}
-  .tame-controls,.cards.list-view .tame-controls{width:85px}
-  .detail-controls{width:100%}
+  .tame-controls .sex-buttons{gap:6px}
+  .tame-controls .sex-check{padding-inline:8px;gap:5px;font-size:13px}
 }
 
 .creature-picture .picture-fallback{visibility:hidden}
