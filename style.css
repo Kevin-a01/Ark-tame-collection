@@ -151,3 +151,8 @@
 
 .creature-picture .picture-fallback{visibility:hidden}
 .creature-picture:has(img[hidden]) .picture-fallback{visibility:visible}
+
+/* Optional special tames: keep regular checklist and its progress as the default. */
+.tame-scope{display:flex;align-items:center;gap:10px;min-height:44px;margin:0 0 12px;color:var(--text);font-size:13px;font-weight:600;cursor:pointer}
+.tame-scope input{accent-color:var(--accent);width:18px;height:18px;margin:0;flex-shrink:0;cursor:pointer}
+.tame-scope small{display:block;color:var(--muted);font-size:11px;line-height:1.35;font-weight:400}

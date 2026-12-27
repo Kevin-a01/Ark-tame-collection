@@ -1,4 +1,4 @@
-import { toId } from './creatures.js';
+import { creatures, toId } from './creatures.js?v=3';
 
 // Names refer to creatureRecords in creatures.js. Each map has independent progress.
 export const mapRecords = [
@@ -853,6 +853,7 @@ export const mapRecords = [
   },
   {
     id: "crystal",
+    specialNotes: { basilisk: "Kräver befruktade ägg från en annan karta i ASE (transfer)." },
     desc: "Kristallklippor, färgstarka biomer och majestätiska flygande varelser.",
     name: "Crystal Isles",
     wikiUrl: "https://ark.wiki.gg/wiki/Crystal_Isles",
@@ -1048,7 +1049,6 @@ export const mapRecords = [
       "Ferox",
       "Gacha",
       "Gallimimus",
-      "Gasbags",
       "Giant Bee",
       "Giganotosaurus",
       "Glowtail",
@@ -1433,6 +1433,7 @@ export const mapRecords = [
       "R-Daeodon",
       "R-Dilophosaur",
       "R-Direwolf",
+      "R-Gasbags",
       "R-Giganotosaurus",
       "R-Procoptodon",
       "R-Snow Owl",
@@ -1441,7 +1442,6 @@ export const mapRecords = [
       "Ravager",
       "Rex",
       "Rock Drake",
-      "Rock Elemental",
       "Roll Rat",
       "Sabertooth",
       "Sabertooth Salmon",
@@ -1496,3 +1496,12 @@ export const maps = mapRecords.map(({ names, ...map }) => ({
   kind: map.id === 'island' ? 'Grundkarta' : ['scorched', 'aberration', 'extinction', 'genesis1', 'genesis2'].includes(map.id) ? 'Expansion' : 'Expansionskarta',
   creatures: names.map(toId),
 }));
+
+// Extra tames are real, but kept outside the normal collection unless enabled.
+export function isSpecialTame(map, creatureId) {
+  return Boolean(creatures[creatureId]?.tameKind || map.specialNotes?.[creatureId]);
+}
+
+export function checklistCreatureIds(map, includeSpecial = false) {
+  return map.creatures.filter(id => creatures[id] && (includeSpecial || !isSpecialTame(map, id)));
+}

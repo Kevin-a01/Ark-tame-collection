@@ -1,5 +1,5 @@
-import { maps } from './data/maps.js';
-import { creatures } from './data/creatures.js';
+import { maps, checklistCreatureIds, isSpecialTame } from './data/maps.js?v=3';
+import { creatures } from './data/creatures.js?v=3';
 import { progressFor, toggleSlot, sumProgress, slotLabels } from './progress.js';
 import { pictureUrl, pictureSource } from './images.js';
 
@@ -8,14 +8,14 @@ const icons={
 };
 const ico=(name,cls='')=>'<svg aria-hidden="true" class="ico '+cls+'" viewBox="0 0 24 24">'+(icons[name]||icons.paw)+'</svg>';
 document.querySelectorAll('[data-icon]').forEach(e=>e.innerHTML=ico(e.dataset.icon));
-const storageKey='ark-tame-collection-v1';let saved={};try{saved=JSON.parse(localStorage.getItem(storageKey)||'{}')||{}}catch{};let mapId=maps.some(m=>m.id===saved.map)?saved.map:'island',checked=saved.checked&&typeof saved.checked==='object'?saved.checked:{},mode='map',filter='all',layout=saved.layout==='list'?'list':'grid',query='',category='all',sort='default';
+const storageKey='ark-tame-collection-v1';let saved={};try{saved=JSON.parse(localStorage.getItem(storageKey)||'{}')||{}}catch{};let mapId=maps.some(m=>m.id===saved.map)?saved.map:'island',checked=saved.checked&&typeof saved.checked==='object'?saved.checked:{},mode='map',filter='all',layout=saved.layout==='list'?'list':'grid',query='',category='all',sort='default',includeSpecial=saved.includeSpecial===true;
 const $=id=>document.getElementById(id);
 const pairKey=(m,c)=>m+':'+c;
 const statusFor=(m,c)=>progressFor(creatures[c],checked[pairKey(m,c)]);
 const isTamed=(m,c)=>statusFor(m,c).started;
 const isComplete=(m,c)=>statusFor(m,c).complete;
-const save=()=>{try{localStorage.setItem(storageKey,JSON.stringify({map:mapId,checked,layout}))}catch{}};
-const mapPairs=m=>m.creatures.map(id=>({map:m,creature:creatures[id]})).filter(p=>p.creature);
+const save=()=>{try{localStorage.setItem(storageKey,JSON.stringify({map:mapId,checked,layout,includeSpecial}))}catch{}};
+const mapPairs=m=>checklistCreatureIds(m, includeSpecial).map(id=>({map:m,creature:creatures[id]}));
 const mapProgress=m=>sumProgress(mapPairs(m),checked);
 const count=m=>mapProgress(m).count;
 const targetCount=m=>mapProgress(m).total;
@@ -23,10 +23,10 @@ const typeIcon=t=>({Land:'paw',Flygande:'wing',Vatten:'wave',Special:'spark'}[t]
 let toastTimer;
 function toast(message){$('toast').textContent=message;$('toast').classList.add('visible');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('visible'),2400)}
 function current(){return maps.find(m=>m.id===mapId)||maps[0]}
-function allPairs(){return maps.flatMap(m=>m.creatures.map(id=>({map:m,creature:creatures[id]}))).filter(p=>p.creature)}
-function pairs(){if(mode==='collection')return allPairs().filter(p=>isTamed(p.map.id,p.creature.id));if(mode==='overview')return allPairs();const m=current();return m.creatures.map(id=>({map:m,creature:creatures[id]})).filter(p=>p.creature)}
+function allPairs(){return maps.flatMap(mapPairs)}
+function pairs(){if(mode==='collection')return allPairs().filter(p=>isTamed(p.map.id,p.creature.id));if(mode==='overview')return allPairs();return mapPairs(current())}
 function mapNav(){const total=maps.reduce((a,m)=>a+count(m),0);$('totalTamed').textContent=total;$('mobileTotal').textContent=total;const select=$('mobileMap');select.innerHTML='<option value="overview">Alla kartor / Översikt</option>'+maps.map(m=>'<option value="'+m.id+'">'+m.name+' ('+count(m)+'/'+targetCount(m)+')</option>').join('')+'<option value="collection">Mina tämjda</option>';select.value=mode==='map'?mapId:mode;document.querySelectorAll('[data-nav]').forEach(b=>b.classList.toggle('active',b.dataset.nav===mode));$('mapNav').innerHTML=maps.map(m=>'<button class="nav-button map-btn '+(mode==='map'&&m.id===mapId?'active':'')+'" data-map="'+m.id+'" '+(mode==='map'&&m.id===mapId?'aria-current="page"':'')+'><span class="map-icon">'+ico('map')+'</span><span class="map-title">'+m.name+'</span><span class="nav-count">'+count(m)+'/'+targetCount(m)+'</span></button>').join('')}
-function stats(){const m=current(),list=mode==='map'?mapPairs(m):allPairs(),progress=sumProgress(list,checked),total=progress.total,tamed=progress.count,pct=total?Math.round(tamed/total*100):0;const name=mode==='map'?m.name:mode==='overview'?'Alla kartor':'Mina tämjda';$('crumbMap').textContent=name;$('heroTitle').textContent=name;$('mapType').textContent=mode==='map'?m.kind:'Din samling';$('heroDescription').textContent=mode==='map'?m.desc:mode==='overview'?'Följ dina framsteg genom alla kartor i ARK: Survival Evolved.':'Alla varelser du har markerat som tämjda, organiserade per karta.';$('heroTotal').textContent=list.length;$('heroTamed').textContent=tamed;$('progressNumber').textContent=pct+'%';$('progressFraction').textContent=tamed+' / '+total;$('progressBar').style.width=pct+'%';$('tamedCount').textContent=tamed;$('remainingCount').textContent=total-tamed;$('catalogTitle').textContent=mode==='collection'?'Din samling':'Varelser';$('catalogSubtitle').textContent=mode==='collection'?'Här hittar du alla dina tämjda varelser per karta.':'Markera hane och hona separat där arten har kön.'}
+function stats(){const m=current(),list=mode==='map'?mapPairs(m):allPairs(),progress=sumProgress(list,checked),total=progress.total,tamed=progress.count,pct=total?Math.round(tamed/total*100):0;const name=mode==='map'?m.name:mode==='overview'?'Alla kartor':'Mina tämjda';$('crumbMap').textContent=name;$('heroTitle').textContent=name;$('mapType').textContent=mode==='map'?m.kind:'Din samling';$('heroDescription').textContent=mode==='map'?m.desc:mode==='overview'?'Följ dina framsteg genom alla kartor i ARK: Survival Evolved.':'Alla varelser du har markerat som tämjda, organiserade per karta.';$('heroTotal').textContent=list.length;$('heroTamed').textContent=tamed;$('progressNumber').textContent=pct+'%';$('progressFraction').textContent=tamed+' / '+total;$('progressBar').style.width=pct+'%';$('tamedCount').textContent=tamed;$('remainingCount').textContent=total-tamed;$('catalogTitle').textContent=mode==='collection'?'Din samling':'Tämjbara varelser';$('catalogSubtitle').textContent=mode==='collection'?'Här hittar du alla dina tämjda varelser per karta.':'Markera hane och hona separat där arten har kön.'}
 // The data is maintained locally; escape text in rendered HTML anyway.
 const esc = value => String(value ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;');
 function picture(c, detail=false) {
@@ -53,16 +53,16 @@ function card(p){
   const state=status.complete?'tamed':status.started?'partial':'';
   return '<article class="creature '+state+'"><div class="creature-body">'+
     '<button class="creature-details" data-detail="'+esc(pairKey(m.id,c.id))+'" aria-label="Visa information om '+esc(c.name)+' på '+esc(m.name)+'">'+picture(c)+
-    '<span class="creature-text"><span class="creature-name">'+esc(c.name)+'</span><span class="creature-info">'+ico(typeIcon(c.type))+'<span>'+esc(c.type)+' · '+esc(c.variant)+(mode!=='map'?' · '+esc(m.name):'')+'</span></span></span></button>'+
+    '<span class="creature-text"><span class="creature-name">'+esc(c.name)+'</span><span class="creature-info">'+ico(typeIcon(c.type))+'<span>'+esc(c.type)+' · '+esc(c.variant)+(isSpecialTame(m,c.id)?' · Specialtame':'')+(mode!=='map'?' · '+esc(m.name):'')+'</span></span></span></button>'+
     checkControls(m,c)+'</div></article>';
 }
 function renderCards(){const base=pairs(),tamed=base.filter(p=>isComplete(p.map.id,p.creature.id)).length;$('allTab').textContent=base.length;$('tamedTab').textContent=tamed;$('untamedTab').textContent=base.length-tamed;document.querySelectorAll('[data-filter]').forEach(b=>{b.classList.toggle('active',b.dataset.filter===filter);b.setAttribute('aria-pressed',String(b.dataset.filter===filter))});let list=base.filter(p=>{const c=p.creature,t=isComplete(p.map.id,c.id);return(query===''||(c.name+' '+p.map.name).toLowerCase().includes(query.toLowerCase()))&&(category==='all'||category===c.type)&&(filter==='all'||(filter==='tamed'?t:!t))});if(sort==='az'||sort==='za')list.sort((a,b)=>(sort==='az'?1:-1)*a.creature.name.localeCompare(b.creature.name));else if(sort==='untamed')list.sort((a,b)=>Number(isComplete(a.map.id,a.creature.id))-Number(isComplete(b.map.id,b.creature.id)));$('results').textContent=list.length+(list.length===1?' varelse':' varelser');$('cards').classList.toggle('list-view',layout==='list');$('gridView').classList.toggle('active',layout==='grid');$('listView').classList.toggle('active',layout==='list');$('cards').innerHTML=list.length?list.map(card).join(''):'<div class="empty">'+ico(filter==='tamed'||mode==='collection'?'checkcircle':'search')+'<h3>'+(filter==='tamed'||mode==='collection'?'Inga varelser matchar ännu':'Inga varelser matchar')+'</h3><p>'+(mode==='collection'?'Välj en karta och markera dina första varelser.':'Ändra dina filter eller sök efter en annan varelse.')+'</p><button id="emptyReset">'+(mode==='collection'?'Till The Island':'Visa alla varelser')+'</button></div>'}
-function render(){mapNav();stats();renderCards()}
+function render(){$('includeSpecial').checked=includeSpecial;mapNav();stats();renderCards()}
 function resetFilters(){query='';filter='all';category='all';sort='default';$('search').value='';$('category').value='all';$('sort').value='default'}
 function choose(id){mode='map';mapId=id;resetFilters();save();render();window.scrollTo({top:0,behavior:'smooth'})}
 function toggleCheck(key,slot){
   const [m,c]=key.split(':');
-  if(!maps.some(x=>x.id===m&&x.creatures.includes(c)))return;
+  if(!maps.some(x=>x.id===m&&checklistCreatureIds(x,includeSpecial).includes(c)))return;
   const creature=creatures[c], before=statusFor(m,c);
   if(!before.slots.includes(slot)&&!(slot==='legacy'&&before.legacy))return;
   const next=toggleSlot(creature,checked[key],slot);
@@ -81,12 +81,12 @@ function toggleCheck(key,slot){
 }
 function detail(key,refresh=false){
   const [mid,cid]=key.split(':'),m=maps.find(x=>x.id===mid),c=creatures[cid];
-  if(!m||!c)return;
-  const locations=maps.filter(x=>x.creatures.includes(cid)).map(x=>x.name).join(', ');
+  if(!m||!c||!checklistCreatureIds(m,includeSpecial).includes(cid))return;
+  const locations=maps.filter(x=>checklistCreatureIds(x,includeSpecial).includes(cid)).map(x=>x.name).join(', ');
   $('detailContent').innerHTML='<div class="dialog-inner"><button class="dialog-close" id="closeDialog" aria-label="Stäng">'+ico('x')+'</button>'+
     '<div class="dialog-creature-heading">'+picture(c,true)+'<h2>'+esc(c.name)+'</h2></div>'+
     '<dl><dt>Typ</dt><dd>'+esc(c.type)+'</dd><dt>Variant</dt><dd>'+esc(c.variant)+'</dd><dt>Kön</dt><dd>'+(c.hasSex?'Hane och hona':'Inget separat kön i ASE')+'</dd>'+
-    (c.note?'<dt>Tämjning</dt><dd>'+esc(c.note)+'</dd>':'')+
+    ((m.specialNotes?.[cid]||c.note)?'<dt>Tämjning</dt><dd>'+esc(m.specialNotes?.[cid]||c.note)+'</dd>':'')+
     '<dt>Vald karta</dt><dd>'+esc(m.name)+'</dd><dt>Finns i checklistan</dt><dd>'+esc(locations)+'</dd></dl>'+
     checkControls(m,c,true)+
     '<a href="https://ark.wiki.gg/wiki/'+encodeURIComponent(c.wikiPage.replaceAll(' ','_'))+'" target="_blank" rel="noopener">Läs mer på ARK Community Wiki</a>'+
@@ -98,5 +98,6 @@ document.addEventListener('error',event=>{
   if(event.target instanceof HTMLImageElement && event.target.hasAttribute('data-creature-image'))event.target.hidden=true;
 },true);
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.map)choose(b.dataset.map);else if(b.dataset.nav){mode=b.dataset.nav;resetFilters();render();window.scrollTo({top:0,behavior:'smooth'})}else if(b.dataset.filter){filter=b.dataset.filter;renderCards()}else if(b.dataset.check)toggleCheck(b.dataset.check,b.dataset.slot);else if(b.dataset.detail)detail(b.dataset.detail);else if(b.id==='closeDialog')$('detail').close();else if(b.id==='emptyReset'){if(mode==='collection')choose('island');else{resetFilters();renderCards()}}else if(b.id==='gridView'||b.id==='listView'){layout=b.id==='listView'?'list':'grid';save();renderCards()}else if(b.id==='reset'||b.id==='mobileReset'){if(confirm('Vill du återställa checklistorna för alla kartor på den här enheten?')){checked={};save();render();toast('Progress återställd')}}});
+$('includeSpecial').addEventListener('change',e=>{includeSpecial=e.target.checked;save();render()});
 $('mobileMap').addEventListener('change',e=>{const val=e.target.value;if(val==='overview'||val==='collection'){mode=val;resetFilters();render();window.scrollTo({top:0,behavior:'smooth'})}else choose(val)});$('detail').addEventListener('click',e=>{if(e.target===$('detail'))$('detail').close()});$('search').addEventListener('input',e=>{query=e.target.value.trim();renderCards()});$('category').addEventListener('change',e=>{category=e.target.value;renderCards()});$('sort').addEventListener('change',e=>{sort=e.target.value;renderCards()});document.querySelector('.brand').addEventListener('click',e=>{e.preventDefault();choose('island')});
 render();
