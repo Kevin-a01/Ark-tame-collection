@@ -60,3 +60,56 @@
 }
 @media(max-width:420px){.mobile-nav{margin-inline:-14px;padding:10px 14px 12px}}
 @media(max-width:350px){.mobile-nav{margin-inline:-10px;padding:10px 10px 12px}}
+
+/* Creature photos and independent sex-specific taming checks. */
+.creature-body,.cards.list-view .creature-body{display:flex;flex-direction:column;align-items:stretch;gap:8px;padding:10px;min-height:0}
+.creature-details{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:10px;padding:4px;min-width:0;min-height:72px}
+.creature-picture{display:grid;place-items:center;position:relative;flex:0 0 70px;width:70px;height:70px;overflow:hidden;border:1px solid #ffffff0f;border-radius:8px;background:radial-gradient(ellipse at 50% 40%,#393540,#22242a 75%)}
+.creature-picture img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
+.creature-picture img[hidden]{display:none}
+.picture-fallback{color:#8d879a;display:grid;place-items:center}
+.picture-fallback .ico{width:24px;height:24px}
+.creature-text{display:flex;flex-direction:column;gap:5px;flex:1;min-width:0}
+.creature.partial{border-color:#665878}
+.tame-controls{min-width:0;display:flex;flex-direction:column;gap:6px;flex-shrink:0}
+.sex-buttons{display:flex;gap:6px}
+.sex-buttons .sex-check{flex:1;min-width:0;min-height:44px;align-self:stretch;padding:7px 8px;gap:5px;font-size:13px;font-weight:650;border-color:#4b4d57;background:#292b31;color:#c8cbd3}
+.sex-buttons .sex-check[aria-pressed="true"]{background:#332843;border-color:#9474bc;color:#eadfff}
+.sex-symbol{font-size:18px;font-weight:750;line-height:1}
+.sex-symbol.male{color:#86c5ff}
+.sex-symbol.female{color:#f6a8d7}
+.sex-buttons .sex-check .ico{width:17px;height:17px;flex-shrink:0}
+.legacy-progress{display:flex;align-items:center;gap:4px;color:#e1b273;font-size:11px;line-height:1.2}
+.legacy-clear{padding:4px;display:grid;place-items:center;border:0;border-radius:4px;background:transparent;color:inherit;min-width:26px;min-height:26px}
+.legacy-clear .ico{width:16px;height:16px}
+.dialog-creature-heading{display:flex;align-items:center;gap:12px}
+.dialog-creature-heading h2{margin:0;overflow-wrap:anywhere;min-width:0}
+.detail-picture{flex-basis:92px;width:92px;height:92px}
+.dialog-inner .detail-controls{margin-top:18px}
+.dialog-inner .detail-controls .check-button{margin-top:0;width:auto}
+.dialog-inner .picture-source{font-size:11px;color:var(--muted);margin-top:8px}
+.cards.list-view .creature-body{flex-direction:row;align-items:center}
+.cards.list-view .tame-controls{width:210px}
+@media(max-width:900px){
+  .creature-body,.cards.list-view .creature-body{flex-direction:row;align-items:center;gap:6px;padding:7px}
+  .creature-details{gap:7px;padding:3px;min-height:68px}
+  .creature-picture{flex-basis:62px;width:62px;height:62px}
+  .creature-name{font-size:15px;line-height:1.25}
+  .tame-controls,.cards.list-view .tame-controls{width:91px}
+  .tame-controls .sex-buttons{flex-direction:column;gap:4px}
+  .tame-controls .sex-check{justify-content:flex-start;min-height:44px;padding:6px 7px;font-size:13px;gap:4px}
+  .detail-controls,.cards.list-view .detail-controls{width:100%}
+  .detail-controls .sex-buttons{flex-direction:row}
+  .detail-controls .sex-check{justify-content:center}
+  .detail-picture{flex-basis:88px;width:88px;height:88px}
+  .legacy-progress{font-size:10px}
+}
+@media(max-width:350px){
+  .creature-picture{flex-basis:48px;width:48px;height:48px}
+  .detail-picture{flex-basis:76px;width:76px;height:76px}
+  .tame-controls,.cards.list-view .tame-controls{width:85px}
+  .detail-controls{width:100%}
+}
+
+.creature-picture .picture-fallback{visibility:hidden}
+.creature-picture:has(img[hidden]) .picture-fallback{visibility:visible}

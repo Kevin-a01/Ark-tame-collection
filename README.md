@@ -27,7 +27,7 @@ npm run dev -- --host 0.0.0.0
 ## Teknik och struktur
 
 - HTML, CSS och JavaScript (ES-moduler).
-- Mobilanpassad navigation i mörklila, mörk neutral innehållsyta och kort utan djurbilder.
+- Mobilanpassad navigation i mörklila, mörk neutral innehållsyta och kort med kompakta, externt länkade creaturebilder.
 - Sökning, typfilter, sortering, kort/listvy, detaljdialog och separata checklistor per karta.
 - Ingen backend, databas, inloggning eller synkronisering mellan enheter.
 
@@ -36,11 +36,14 @@ index.html             HTML och struktur
 style.css              Responsiv design
 hero.webp              Originalillustration från designutkastet
 src/app.js             Interaktivitet och localStorage
-src/data/creatures.js  Varelser, kategorier, varianter och specialfall
+src/progress.js        Könsspecifika avprickningar och migrering
+src/images.js          Wikibildlänkar och bildkällor
+src/data/creatures.js  Varelser, kategorier, varianter, kön, bildfilnamn och specialfall
 src/data/maps.js       Kartor och deras creature-listor
 scripts/dev.mjs        Lokal utvecklingsserver
 scripts/build.mjs      Statisk distribution
 tests/data.test.js     Dataintegritet och exempel på map-specifika spawns
+tests/progress.test.js Kön, progress och äldre sparade markeringar
 ```
 
 `npm test` testar att datan är konsekvent. `npm run build` skapar en statisk version i dist/ som kan publiceras på exempelvis GitHub Pages.
@@ -78,4 +81,14 @@ Varje kartpost i src/data/maps.js har sina egna länkar till Dododex och wikin. 
 
 Korrigeringar görs i src/data/maps.js. Nya varelser läggs till i src/data/creatures.js. Ändra helst inte namnet på en befintlig varelse utan att också migrera dess sparade id (id skapas av namnet).
 
-Katalogen är oberoende av spelets utvecklare och använder ingen officiell spelgrafik.
+### Kön och progress
+
+En varelse med två kön har två oberoende mål (hane och hona); en könslös varelse har ett mål. Progressräknaren räknar mål, medan antal varelser och filtren Klara/Kvar räknar arter och varianter. En varelse blir klar när alla könsspecifika mål är avprickade. Samlingen inkluderar även delvis avprickade varelser. Könsdata kommer från ARK Smart Breeding, ASE values.json (version 358.17.12291776), och exakt namn/variant har matchats mot katalogen. Undantag: Aberrant Sabertooth Salmon använder samma könsegenskap som standardvarianten. Se [ARK Smart Breeding data](https://github.com/cadon/ARKStatsExtractor/blob/dev/ARKBreedingStats/json/values/values.json).
+
+Tidigare sparade markeringar behålls med samma localStorage-nyckel. Om en gammal markering saknar kön visas den som "Tidigare tämjd – välj kön" och räknas som ett mål tills det riktiga könet väljs. Att välja ett kön klassificerar markeringen, det lägger inte dubbelt till den gamla tämjningen.
+
+### Creaturebilder
+
+Bildfilnamnen kommer från [ARK Official Community Wiki – Creature icons](https://ark.wiki.gg/wiki/Category:Creature_icons) och dess underkategorier. Filerna länkas direkt från wikin och kopieras inte in i repot. Bildkällan är tillgänglig i detaljvyn och bilderna tillhör sina respektive rättighetsinnehavare, bland annat Studio Wildcard. Se [ARK Wikis copyrightinformation](https://ark.wiki.gg/wiki/ARK_Wiki:Copyrights). Onlineanslutning krävs för bilderna; om någon bild saknas eller blockeras ersätts den med en neutral symbol. Checklistan fungerar fortfarande lokalt utan bilder.
+
+Katalogen är oberoende av spelets utvecklare.
